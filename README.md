@@ -1,5 +1,7 @@
 # The Last Second
 
+[![CI](https://github.com/prayagsoni-08/the-last-second/actions/workflows/ci.yml/badge.svg)](https://github.com/prayagsoni-08/the-last-second/actions/workflows/ci.yml)
+
 A narrative-driven browser puzzle game combining memory, logic, pattern recognition, reflex and precision-timing challenges. Players progress through ten levels and attempt a final timing test.
 
 **[Play the game](https://the-last-second-three.vercel.app)** · Built with HTML, CSS, vanilla JavaScript and Supabase.
@@ -107,6 +109,8 @@ These are suggested end-to-end checks. Automated tests import the actual modules
 ```bash
 node --test tests/validation.test.cjs
 ```
+
+GitHub Actions runs JavaScript syntax checks and these tests on every push and pull request, using Node.js 24. No package installation or Supabase credentials are required.
 
 ## Current limitations
 
