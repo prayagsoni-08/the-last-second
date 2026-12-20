@@ -33,7 +33,7 @@ The final challenge asks the player to stop a timer at ten seconds, within a tol
 - **Timing:** `performance.now()` measures elapsed time independently of timer display updates.
 - **Persistent state:** `localStorage` stores level completion, accumulated time and player progress.
 - **Game mechanics:** Randomized questions, memory sequences, grid interactions and difficulty-based selection.
-- **Leaderboard:** Supabase stores and retrieves results, prioritizing fewer misses, then faster completion and greater final timing accuracy when the relevant fields are available.
+- **Leaderboard:** Supabase stores and retrieves results, prioritizing recorded miss counts, then faster completion and greater final timing accuracy. Historical scores with unknown miss counts are ordered last.
 - **Audio:** A separate audio module coordinates background tracks, sound effects and mute preferences.
 
 ### Architecture
@@ -72,9 +72,9 @@ The current client expects a `leaderboard` table with these fields:
 | `gender` | Selected character label |
 | `total_time` | Total completion time in seconds |
 | `accuracy` | Absolute final timing error in seconds |
-| `missed` | Miss count (the client also supports an older schema without this column) |
+| `missed` | Reflex miss count (0–40); historical scores may be null |
 
-Configure appropriate data access, row-level security, validation and submission controls for your own deployment. The deployed database's schema and policies are not included in this repository. Do not expose secret or service-role keys in the frontend.
+Configure appropriate data access, row-level security, validation and submission controls for your own deployment. For an existing leaderboard table, apply [the leaderboard validation migration](supabase/migrations/20261220_leaderboard_validation.sql) to add the miss count and constrain anonymous submissions. Existing rows are preserved. The browser persists a per-run submission UUID so network retries cannot create duplicate rows. This is not proof of game completion. Do not expose secret or service-role keys in the frontend.
 
 ## Repository structure
 
@@ -95,14 +95,18 @@ the-last-second/
 4. Complete the final test and verify leaderboard submission and ordering.
 5. Toggle sound, navigate between screens and confirm the setting persists.
 
-These are suggested checks, not a record of completed automated tests.
+These are suggested end-to-end checks. Focused automated validation tests can be run with Node.js (18 or newer):
+
+```bash
+node --test tests/validation.test.cjs
+```
 
 ## Current limitations
 
 - Timing and score calculation are client-side; leaderboard results are not independently verified by an authoritative server.
 - Progress is stored on the current browser, not synchronized across devices.
 - Most challenge logic resides in a large main JavaScript file.
-- Automated tests and database migrations are not yet included.
+- Score validation and duplicate retry handling have focused automated tests; full gameplay and authoritative verification are not yet automated.
 
 ## Author and assets
 

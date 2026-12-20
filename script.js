@@ -111,7 +111,8 @@ function emptySave() {
         spent: {},         // seconds already spent on a level not yet cleared
         finalDone: false,
         finalAccuracy: null,
-        scoreSaved: false
+        scoreSaved: false,
+        submissionId: null
     };
 }
 
@@ -801,6 +802,7 @@ $("levels-reset").addEventListener("click", function () {
             save.finalDone = false;
             save.finalAccuracy = null;
             save.scoreSaved = false;
+            save.submissionId = null;
             save.twistSeen = false;
             persist();
 
@@ -3158,38 +3160,76 @@ finalStop.addEventListener("click", function () {
 // LEADERBOARD
 // =====================================================
 
-async function saveLeaderboardScore() {
+const submissionsInFlight = new WeakSet();
 
-    if (save.scoreSaved) return;
+function isValidScore(row) {
+    return typeof row.name === "string" && row.name === row.name.trim() &&
+        row.name.length > 0 && row.name.length <= 20 &&
+        ["BOY", "GIRL"].includes(row.gender) &&
+        Number.isFinite(row.total_time) && row.total_time > 0 &&
+        Number.isFinite(row.accuracy) && row.accuracy >= 0 && row.accuracy <= 0.05 &&
+        Number.isInteger(row.missed) && row.missed >= 0 && row.missed <= 40;
+}
+
+async function saveLeaderboardScore() {
+    const attempt = save;
+    if (!attempt || !attempt.finalDone || !allFiveCleared() ||
+        attempt.scoreSaved || submissionsInFlight.has(attempt)) return;
 
     const row = {
-        name: save.name,
-        gender: save.gender.toUpperCase(),
+        name: attempt.name.trim(),
+        gender: String(attempt.gender).toUpperCase(),
         total_time: Number(totalTime().toFixed(2)),
-        accuracy: Number(finalAccuracy.toFixed(2)),
-        missed: totalMissed()
+        accuracy: attempt.finalAccuracy,
+        missed: attempt.levels[4]?.missed
     };
-
-    let result = await supabaseClient.from("leaderboard").insert(row).select();
-
-    // The table may not have a "missed" column yet: save without it
-    if (result.error) {
-
-        const withoutMissed = Object.assign({}, row);
-
-        delete withoutMissed.missed;
-
-        result = await supabaseClient
-            .from("leaderboard").insert(withoutMissed).select();
-    }
-
-    if (result.error) {
-        console.error("LEADERBOARD SAVE ERROR:", result.error);
+    if (!isValidScore(row)) {
+        console.warn("Leaderboard not submitted: invalid or incomplete score.");
         return;
     }
 
-    save.scoreSaved = true;
-    persist();
+    // Persist a stable ID before sending so a network retry cannot create another row.
+    if (!attempt.submissionId) {
+        if (typeof crypto.randomUUID !== "function") {
+            console.warn("Leaderboard submission requires a secure browser context.");
+            return;
+        }
+        attempt.submissionId = crypto.randomUUID();
+        persist();
+    }
+    row.id = attempt.submissionId;
+    const submissionId = row.id;
+    submissionsInFlight.add(attempt);
+
+    try {
+        let result = await supabaseClient.from("leaderboard").insert(row);
+        if (result.error?.code === "23505") {
+            // A prior attempt may have reached the server even if the browser lost the response.
+            const existing = await supabaseClient.from("leaderboard")
+                .select("name, gender, total_time, accuracy, missed")
+                .eq("id", submissionId).maybeSingle();
+            if (!existing.error && existing.data &&
+                existing.data.name === row.name && existing.data.gender === row.gender &&
+                Number(existing.data.total_time) === row.total_time &&
+                Number(existing.data.accuracy) === row.accuracy &&
+                Number(existing.data.missed) === row.missed && existing.data.missed !== null) {
+                result = { error: null };
+            }
+        }
+        if (result.error) {
+            console.error("LEADERBOARD SAVE ERROR:", result.error);
+            return;
+        }
+        // The player may have reset or switched profiles while the request was running.
+        if (save === attempt && attempt.submissionId === submissionId) {
+            attempt.scoreSaved = true;
+            persist();
+        }
+    } catch (error) {
+        console.error("LEADERBOARD SAVE ERROR:", error);
+    } finally {
+        submissionsInFlight.delete(attempt);
+    }
 }
 
 async function displayLeaderboard() {
@@ -3203,13 +3243,13 @@ async function displayLeaderboard() {
     let result = await supabaseClient
         .from("leaderboard")
         .select("name, gender, total_time, accuracy, missed")
-        .order("missed", { ascending: true })
+        .order("missed", { ascending: true, nullsFirst: false })
         .order("total_time", { ascending: true })
         .order("accuracy", { ascending: true })
         .limit(100);
 
-    // No "missed" column yet: fall back to the old ranking
-    if (result.error) {
+    // Compatibility for an older deployment only; do not hide unrelated errors.
+    if (result.error && ["42703", "PGRST204"].includes(result.error.code)) {
 
         result = await supabaseClient
             .from("leaderboard")
@@ -3264,7 +3304,8 @@ function openLeaderboard() {
 
     setTopButton(null);
 
-    displayLeaderboard();
+    // Retry a previously completed but unsaved run without creating duplicate rows.
+    Promise.resolve(saveLeaderboardScore()).then(displayLeaderboard);
 }
 
 $("leaderboard-back").addEventListener("click", goTitle);
