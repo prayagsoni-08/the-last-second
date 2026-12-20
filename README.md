@@ -4,6 +4,10 @@ A narrative-driven browser puzzle game combining memory, logic, pattern recognit
 
 **[Play the game](https://the-last-second-three.vercel.app)** · Built with HTML, CSS, vanilla JavaScript and Supabase.
 
+## Gameplay preview
+
+![Challenge board showing ten levels and the final test](docs/screenshots/challenge-board.png)
+
 ## Gameplay
 
 Complete the challenges in sequence to unlock the final test. Progress is saved locally so a player can resume on the same browser.
