@@ -121,4 +121,4 @@ GitHub Actions runs JavaScript syntax checks and these tests on every push and p
 
 ## Author and assets
 
-Developed by [Prayag Soni](https://github.com/prayagsoni-08) as a personal software engineering project. Audio asset licensing has not been documented in this repository; verify relevant rights before redistributing the assets.
+Developed by [Prayag Soni](https://github.com/prayagsoni-08) as a personal software engineering project. See [asset provenance and licensing](ASSET-LICENSES.md) for verified dependency licenses and unresolved media rights.
