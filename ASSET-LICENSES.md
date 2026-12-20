@@ -1,15 +1,15 @@
 # Asset provenance and licensing
 
-Audit: 2026-12-20. The project author reports downloading the game's sound files without checking their licenses. All four require source and permission verification or replacement. This inventory is not a license grant.
+Audit: 2026-12-20. The project author states that the game concept is original and all four sound files were obtained as royalty-free audio. Exact source URLs, license terms and any required attribution are not yet independently verified. Royalty-free status alone does not establish the scope of redistribution rights. This inventory is not a license grant.
 
 ## Local media
 
 | File | Use | Provenance / status |
 | --- | --- | --- |
-| `sounds/click.mp3` | Interaction sound | Downloaded; license unverified; identical file also appears in Evader |
-| `sounds/rain.mp3` | School ambiance | Downloaded; source and license unverified |
-| `sounds/tension.mp3` | Background tension | Downloaded; source and license unverified |
-| `sounds/final.mp3` | Final challenge | Downloaded; source and license unverified |
+| `sounds/click.mp3` | Interaction sound | Reported royalty-free by the author; exact license and attribution unverified; identical file also appears in Evader |
+| `sounds/rain.mp3` | School ambiance | Reported royalty-free by the author; exact source and license terms unverified |
+| `sounds/tension.mp3` | Background tension | Reported royalty-free by the author; exact source and license terms unverified |
+| `sounds/final.mp3` | Final challenge | Reported royalty-free by the author; exact source and license terms unverified |
 | `docs/screenshots/challenge-board.png` | Documentation screenshot | Capture of this game |
 
 ## External libraries and fonts
@@ -25,6 +25,6 @@ These dependencies are loaded remotely; they are not claimed as original project
 
 ## Outstanding actions
 
-- Identify each downloaded recording's exact source, author, and permissions for public web use and redistribution, or replace it with original or explicitly licensed audio.
+- Record each royalty-free recording's exact source, author, license terms for web use and public repository redistribution, and required attribution. Replace only if the original terms do not establish sufficient permission.
 - Store any required attribution and license notices in this document, and retain evidence of the source terms.
-- Update this inventory once the audio has been cleared or replaced. No repository-wide permission is asserted for third-party media.
+- Update this inventory once the audio licenses have been documented. No repository-wide permission is asserted for third-party media.

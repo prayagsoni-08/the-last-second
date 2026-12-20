@@ -121,4 +121,4 @@ GitHub Actions runs JavaScript syntax checks and these tests on every push and p
 
 ## Author and assets
 
-Developed by [Prayag Soni](https://github.com/prayagsoni-08) as a personal software engineering project. See [asset provenance and licensing](ASSET-LICENSES.md) for verified dependency licenses and unresolved media rights.
+Original game concept and development by [Prayag Soni](https://github.com/prayagsoni-08) as a personal software engineering project. The author reports using royalty-free audio; exact source terms remain to be documented. See [asset provenance and licensing](ASSET-LICENSES.md) for verified dependency licenses and unresolved media rights.
