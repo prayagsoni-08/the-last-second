@@ -82,7 +82,14 @@ Configure appropriate data access, row-level security, validation and submission
 the-last-second/
 ├── index.html    # Game screens and challenge interfaces
 ├── style.css     # Layout, effects and visual styling
-├── script.js     # Challenge logic, state, timing and leaderboard
+├── script.js     # Screens, story, timing and level controller
+├── src/
+│   ├── challenges.mjs   # Ten challenge mechanics
+│   ├── game-data.mjs    # Challenge definitions and question banks
+│   ├── game-utils.mjs   # Shared helper functions
+│   ├── progress.mjs     # Local save and progression rules
+│   └── leaderboard.mjs  # Supabase reads, validation and score submission
+├── tests/        # Validation, progression and puzzle tests
 ├── audio.js      # Sound and music management
 └── sounds/       # Audio assets
 ```
@@ -95,7 +102,7 @@ the-last-second/
 4. Complete the final test and verify leaderboard submission and ordering.
 5. Toggle sound, navigate between screens and confirm the setting persists.
 
-These are suggested end-to-end checks. Focused automated validation tests can be run with Node.js (18 or newer):
+These are suggested end-to-end checks. Automated tests import the actual modules and can be run with Node.js (22.13 or newer):
 
 ```bash
 node --test tests/validation.test.cjs
@@ -105,7 +112,7 @@ node --test tests/validation.test.cjs
 
 - Timing and score calculation are client-side; leaderboard results are not independently verified by an authoritative server.
 - Progress is stored on the current browser, not synchronized across devices.
-- Most challenge logic resides in a large main JavaScript file.
+- Challenge mechanics share a single module; full per-challenge browser tests remain future work.
 - Score validation and duplicate retry handling have focused automated tests; full gameplay and authoritative verification are not yet automated.
 
 ## Author and assets
