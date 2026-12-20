@@ -1,0 +1,105 @@
+# The Last Second
+
+A narrative-driven browser puzzle game combining memory, logic, pattern recognition, reflex and precision-timing challenges. Players progress through ten levels and attempt a final timing test.
+
+**[Play the game](https://the-last-second-three.vercel.app)** · Built with HTML, CSS, vanilla JavaScript and Supabase.
+
+## Gameplay
+
+Complete the challenges in sequence to unlock the final test. Progress is saved locally so a player can resume on the same browser.
+
+| Level | Challenge |
+| --- | --- |
+| 1 | Robots |
+| 2 | Cards |
+| 3 | Pattern Lock |
+| 4 | Reflex |
+| 5 | Two Doors |
+| 6 | Memory Test |
+| 7 | Riddles |
+| 8 | Observation |
+| 9 | Logic |
+| 10 | Pattern Recall |
+
+The final challenge asks the player to stop a timer at ten seconds, within a tolerance of 0.05 seconds. Successful players can submit their results to the global leaderboard.
+
+## Engineering highlights
+
+- **Level lifecycle:** A common level entry/exit flow, run identifiers and cleanup callbacks manage transitions between asynchronous challenges.
+- **Timing:** `performance.now()` measures elapsed time independently of timer display updates.
+- **Persistent state:** `localStorage` stores level completion, accumulated time and player progress.
+- **Game mechanics:** Randomized questions, memory sequences, grid interactions and difficulty-based selection.
+- **Leaderboard:** Supabase stores and retrieves results, prioritizing fewer misses, then faster completion and greater final timing accuracy when the relevant fields are available.
+- **Audio:** A separate audio module coordinates background tracks, sound effects and mute preferences.
+
+### Architecture
+
+```mermaid
+flowchart LR
+    UI[Browser screens] --> Controller[Level controller]
+    Controller --> Games[Challenge logic]
+    Controller <--> Save[Local progress]
+    Games --> Final[Final timing test]
+    Final --> DB[(Supabase leaderboard)]
+    UI --> Audio[Audio manager]
+```
+
+## Run locally
+
+Requirements: Git, a modern browser, Python 3 (or another static HTTP server) and internet access for the Supabase client library.
+
+```bash
+git clone https://github.com/prayagsoni-08/the-last-second.git
+cd the-last-second
+python -m http.server 8000
+```
+
+Open `http://localhost:8000`. No package installation or compilation is required.
+
+### Leaderboard configuration
+
+To connect your own Supabase project, replace `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` near the beginning of `script.js`. Use only a browser-safe publishable key.
+
+The current client expects a `leaderboard` table with these fields:
+
+| Column | Expected value |
+| --- | --- |
+| `name` | Player display name |
+| `gender` | Selected character label |
+| `total_time` | Total completion time in seconds |
+| `accuracy` | Absolute final timing error in seconds |
+| `missed` | Miss count (the client also supports an older schema without this column) |
+
+Configure appropriate data access, row-level security, validation and submission controls for your own deployment. The deployed database's schema and policies are not included in this repository. Do not expose secret or service-role keys in the frontend.
+
+## Repository structure
+
+```text
+the-last-second/
+├── index.html    # Game screens and challenge interfaces
+├── style.css     # Layout, effects and visual styling
+├── script.js     # Challenge logic, state, timing and leaderboard
+├── audio.js      # Sound and music management
+└── sounds/       # Audio assets
+```
+
+## Manual verification
+
+1. Start a new player and check that levels unlock sequentially.
+2. Reload and confirm that completed levels and progress persist.
+3. Leave and restart a challenge; check that old timers and interactions do not interfere with the new attempt.
+4. Complete the final test and verify leaderboard submission and ordering.
+5. Toggle sound, navigate between screens and confirm the setting persists.
+
+These are suggested checks, not a record of completed automated tests.
+
+## Current limitations
+
+- Timing and score calculation are client-side; leaderboard results are not independently verified by an authoritative server.
+- Progress is stored on the current browser, not synchronized across devices.
+- Most challenge logic resides in a large main JavaScript file.
+- Automated tests and database migrations are not yet included.
+
+## Author and assets
+
+Developed by [Prayag Soni](https://github.com/prayagsoni-08) as a personal software engineering project. Audio asset licensing has not been documented in this repository; verify relevant rights before redistributing the assets.
